@@ -4,7 +4,6 @@ use crate::api::ffiext::PointerMutFlex;
 use crate::api::types::SqliteType;
 use crate::error::Error;
 use crate::{err, ffi};
-use std::ffi::CStr;
 
 /// An SQLite result row
 #[derive(Debug)]
@@ -63,12 +62,18 @@ impl Row<'_> {
     }
     /// Reads a TEXT value from the given column
     fn read_text(&self, column: std::ffi::c_int) -> Result<SqliteType, Error> {
-        // Get text value
+        // Validate that the column type is TEXT
         let chars = unsafe { ffi::sqlite3_column_text(self.raw.as_ptr(), column) };
-        let text = unsafe { CStr::from_ptr(chars as _) };
+        let false = chars.is_null() else {
+            return Err(err!("Failed to read SQLite string"));
+        };
+
+        // Get the value as byte literal to preserve NUL bytes
+        let len = unsafe { ffi::sqlite3_column_bytes(self.raw.as_ptr(), column) };
+        let bytes = unsafe { std::slice::from_raw_parts(chars, len as usize) };
 
         // Get rust string
-        let text = text.to_str().map_err(|e| err!(with: e, "SQLite string is not valid UTF-8"))?;
+        let text = std::str::from_utf8(bytes).map_err(|e| err!(with: e, "SQLite string is not valid UTF-8"))?;
         Ok(SqliteType::Text(text.to_string()))
     }
     /// Reads a BLOB value from the given column
