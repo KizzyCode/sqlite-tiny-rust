@@ -70,6 +70,7 @@ macro_rules! impl_sqlitetype_conversion {
             type Error = Error;
 
             fn try_into(self) -> Result<$type, Self::Error> {
+                #[allow(unreachable_code, reason = "some `TryInto` implementations have `Infallible` as error type")]
                 match self {
                     $variant(value) => <$type>::try_from(value)
                         .map_err(|e| err!(with: e, "Failed to convert from SQLite type")),
@@ -81,6 +82,7 @@ macro_rules! impl_sqlitetype_conversion {
             type Error = Error;
 
             fn try_into(self) -> Result<Option<$type>, Self::Error> {
+                #[allow(unreachable_code, reason = "some `TryInto` implementations have `Infallible` as error type")]
                 match self {
                     Self::Null => Ok(None),
                     $variant(value) => <$type>::try_from(value).map(Some)
@@ -95,6 +97,7 @@ macro_rules! impl_sqlitetype_conversion {
             type Error = Error;
 
             fn try_from(value: $type) -> Result<Self, Self::Error> {
+                #[allow(unreachable_code, reason = "some `TryFrom` implementations have `Infallible` as error type")]
                 <$intermediate>::try_from(value).map($variant)
                     .map_err(|e| err!(with: e, "Failed to convert into SQLite type"))
             }
@@ -103,6 +106,7 @@ macro_rules! impl_sqlitetype_conversion {
             type Error = Error;
 
             fn try_from(value: Option<$type>) -> Result<Self, Self::Error> {
+                #[allow(unreachable_code, reason = "some `TryFrom` implementations have `Infallible` as error type")]
                 match value {
                     None => Ok(Self::Null),
                     Some(value) => <$intermediate>::try_from(value).map($variant)
