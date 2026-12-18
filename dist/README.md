@@ -1,5 +1,5 @@
 # SQLite
-This folder contains the unmodified [SQLite amalgamation 3.54.1 @2026-10-16](https://www.sqlite.org/download.html).
+This folder contains the unmodified [SQLite amalgamation 3.55.0 @2026-12-07](https://www.sqlite.org/download.html).
 
 ## Bindgen
 To regenerate the bindings after an update, call bindgen from the project's root directory:
